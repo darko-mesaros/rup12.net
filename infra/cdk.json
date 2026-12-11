@@ -1,0 +1,6 @@
+{
+	"app": "npx tsx bin/infra.ts",
+	"watch": {
+		"include": ["bin/**/*.ts", "lib/**/*.ts"]
+	}
+}

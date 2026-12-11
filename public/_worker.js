@@ -23,7 +23,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/track" && request.method === "POST") {
+    // Paths match with and without the trailing slash: pages built for the
+    // Amplify migration POST to /api/track/, cached older pages to /api/track.
+    if ((url.pathname === "/api/track" || url.pathname === "/api/track/") && request.method === "POST") {
       const ua = request.headers.get("user-agent") ?? "";
       const referer = request.headers.get("referer") ?? "";
 
@@ -31,8 +33,13 @@ export default {
         return new Response(null, { status: 204 });
       }
 
-      const body = await request.json();
-      if (typeof body.slug !== "string" || !VALID_SLUG.test(body.slug)) {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return new Response(null, { status: 400 });
+      }
+      if (typeof body?.slug !== "string" || !VALID_SLUG.test(body.slug)) {
         return new Response(null, { status: 400 });
       }
 
@@ -43,7 +50,7 @@ export default {
       return new Response(null, { status: 204 });
     }
 
-    if (url.pathname === "/dashboard") {
+    if (url.pathname === "/dashboard" || url.pathname === "/dashboard/") {
       if (!basicAuth(request, env)) {
         return new Response("Unauthorized", {
           status: 401,

@@ -10,8 +10,8 @@ Personal blog by repo! Here be shenanigans! Live at **[rup12.net](https://rup12.
 |---|---|
 | Framework | [Astro](https://astro.build) v5 (static output) |
 | Styling | Tailwind CSS v4 |
-| Hosting | Cloudflare Workers (via Wrangler) |
-| Read tracking | Cloudflare KV (`PAGE_VIEWS` namespace) |
+| Hosting | AWS Amplify Gen 3 (`rup12.amplify.app`), and Cloudflare Workers until DNS moves |
+| Read tracking | Amazon DynamoDB on Amplify (`infra/`), Cloudflare KV (`PAGE_VIEWS`) on Cloudflare |
 | Syntax highlighting | rehype-pretty-code |
 | RSS / Sitemap | `@astrojs/rss`, `@astrojs/sitemap` |
 
@@ -19,11 +19,24 @@ Personal blog by repo! Here be shenanigans! Live at **[rup12.net](https://rup12.
 
 ## Architecture
 
+The site is moving from Cloudflare to **AWS Amplify Gen 3**. Until DNS moves, both hosts build from the same commit and serve the same pages: rup12.net is still Cloudflare, and Amplify serves `https://rup12.amplify.app`.
+
+### Amplify Gen 3
+
+- Astro builds with the Amplify adapter (`@aws-amplifygen3/adapter-astro`). The site stays `output: 'static'`: every page is prerendered, and only `src/pages/api/track.ts` and `src/pages/dashboard.ts` (`prerender = false`) run as server code.
+- `amplify.jsonc` holds the build settings. The build runs `npm run build:amplify`, which is `astro build` plus `scripts/amplify-postbuild.mjs`. That script copies the sitemaps into the deployment (the adapter copies files before `@astrojs/sitemap` writes them) and drops the Cloudflare-only files.
+- `trailingSlash` is `'ignore'`. Amplify strips the slash before a request reaches server code, so `'always'` made Astro redirect `/dashboard/` to itself forever. Pages are still built as `<slug>/index.html`, and canonical URLs and the sitemap keep the slash.
+- Tags with a space (`home office`) only work through `%20` rewrites in `amplify.jsonc`. The post-build script fails the build if one is missing and prints the lines to add.
+- `infra/` is a CDK stack with the DynamoDB table and an IAM role per Amplify environment. Production may update and scan the table. Preview may only write its own logs, so preview builds never touch the counter.
+- Environment variables: `TABLE_NAME` and the secret `DASHBOARD_PASSWORD` on production only, `PUPPETEER_SKIP_DOWNLOAD=true` on both so `npm ci` doesn't download Chrome on every build.
+
+### Cloudflare Worker (until DNS moves)
+
 This is a **Cloudflare Worker**, not Cloudflare Pages. That distinction matters:
 
-- Astro builds to `dist/` with `output: 'static'`
+- Astro writes static files to `dist/client/` (the adapter's layout)
 - `wrangler.jsonc` is the source of truth for deployment config
-- The worker entrypoint is `public/_worker.js`, Astro copies it to `dist/` at build time
+- The worker entrypoint is `public/_worker.js`, Astro copies it to `dist/client/` at build time
 - `public/.assetsignore` contains `_worker.js` to prevent it being served as a static asset
 - Static assets are served via `env.ASSETS.fetch(request)` passthrough in the worker
 
@@ -60,9 +73,21 @@ npm run build      # type-check + build to dist/
 
 ## Deployment
 
-Deploys automatically on push to `main` via Cloudflare's Git integration.
+Cloudflare deploys automatically on push to `main` via its Git integration.
 
-Manual deploy:
+Amplify deploys from the CLI until the GitHub app is connected (AWS CLI 2.43 or later, region `us-west-2`):
+```bash
+aws amplifygen3 deploy --env preview      # https://preview-23cg--rup12.amplify.app
+aws amplifygen3 deploy --env production   # https://rup12.amplify.app
+```
+
+Check a deployment (pages, redirects, 404s, content types, the counter; adds no views):
+```bash
+just verify https://rup12.amplify.app
+just verify https://rup12.net
+```
+
+Manual Cloudflare deploy:
 ```bash
 npm run build
 npx wrangler deploy
@@ -105,7 +130,20 @@ just llms
 
 ## Read Tracking
 
-Article views are tracked silently via a Cloudflare KV namespace (`PAGE_VIEWS`). The counter fires once per tab session (using `sessionStorage`) and drops bot traffic.
+The counter fires once per tab session (using `sessionStorage`) and drops bot traffic. The post layout POSTs `{ slug }` to `/api/track/`.
+
+On Amplify, views go to the DynamoDB table `rup12-page-views` (one item per post, atomic `ADD`, only slugs of real posts). The dashboard is at `/dashboard/` (basic auth, user `darko`).
+
+```bash
+# All counts
+aws dynamodb scan --region us-west-2 --table-name rup12-page-views
+
+# Deploy or change the table and roles
+just infra-diff
+just infra-deploy
+```
+
+On Cloudflare, views go to the KV namespace `PAGE_VIEWS`:
 
 ```bash
 # List all tracked posts
@@ -115,7 +153,7 @@ npx wrangler kv key list --binding PAGE_VIEWS --remote
 npx wrangler kv key get "views:<slug>" --binding PAGE_VIEWS --remote
 ```
 
-The dashboard is at `/dashboard` (basic auth required).
+The Cloudflare dashboard is at `/dashboard` (basic auth required). The KV counts move to DynamoDB when DNS moves.
 
 ---
 
