@@ -57,7 +57,12 @@ export default defineConfig({
 
     integrations: [react(), sitemap()],
     output: 'static',
-    trailingSlash: 'always',
+    // 'ignore', not 'always'. Amplify strips the trailing slash before a request
+    // reaches compute, so with 'always' Astro answers /dashboard/ (received as
+    // /dashboard) with a redirect back to /dashboard/, forever. That broke the
+    // counter, the dashboard and every 404. Pages are still built as
+    // <slug>/index.html, and canonical URLs and the sitemap keep the slash.
+    trailingSlash: 'ignore',
 
     adapter: amplify(),
     vite: {

@@ -8,8 +8,11 @@
 // 2. Cloudflare-only files. public/_worker.js and public/.assetsignore exist
 //    for the Cloudflare Worker during the parallel run. Amplify would serve
 //    them as plain files, so drop them from the Amplify output.
+// 3. Tags with spaces. Their pages only work through the %20 rewrites in
+//    amplify.jsonc (see the comment there). Fail if one is missing, so a new
+//    spaced tag can't ship as a 404.
 
-import { copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const clientDir = 'dist/client';
@@ -34,3 +37,17 @@ for (const file of ['_worker.js', '.assetsignore']) {
 	rmSync(join(staticDir, file), { force: true });
 }
 console.log('amplify-postbuild: removed Cloudflare-only files from the Amplify output');
+
+const config = readFileSync('amplify.jsonc', 'utf8');
+const missing = readdirSync(join(clientDir, 'tags'), { withFileTypes: true })
+	.filter((entry) => entry.isDirectory() && /\s/.test(entry.name))
+	.map((entry) => `/tags/${encodeURIComponent(entry.name)}`)
+	.filter((path) => !config.includes(`"${path}/"`) || !config.includes(`"${path}"`));
+if (missing.length > 0) {
+	console.error('amplify-postbuild: tags with spaces need a rewrite in amplify.jsonc "routes". Add:');
+	for (const path of missing) {
+		console.error(`    "${path}/": { "to": "${path}/index.html" },`);
+		console.error(`    "${path}": { "to": "${path}/index.html" },`);
+	}
+	process.exit(1);
+}

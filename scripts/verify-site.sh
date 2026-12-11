@@ -53,8 +53,10 @@ else
 fi
 
 echo "Redirects and errors"
+# Cloudflare redirects the no-slash form to the slash form; Amplify serves the
+# page directly (its canonical link still names the slash form). Both are fine.
 loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -A "$ua" "$base/posts/write-your-mcps-in-rust")
-if [[ "$loc" =~ ^30[1278]\ .*/posts/write-your-mcps-in-rust/$ ]]; then pass "no-slash URL redirects (${loc%% *})"; else fail "no-slash URL: got '$loc'"; fi
+if [[ "$loc" =~ ^(200\ |30[1278]\ .*/posts/write-your-mcps-in-rust/$) ]]; then pass "no-slash URL works (${loc%% *})"; else fail "no-slash URL: got '$loc'"; fi
 check "missing page is 404" 404 "$base/this-page-does-not-exist/"
 check "missing file is 404" 404 "$base/post-content/does-not-exist.png"
 if curl -s -A "$ua" "$base/this-page-does-not-exist/" | grep -q 'There is nothing at this address'; then
@@ -78,7 +80,7 @@ content_type /about.md 'text/markdown|text/plain'
 content_type /80s/index.txt 'text/plain'
 content_type /90s/ 'text/html'
 content_type /resume/ 'text/html'
-content_type /resume/bedstead.otf 'font/otf|application/vnd.ms-opentype|application/x-font-otf|font/opentype'
+content_type /resume/bedstead.otf 'font/otf|font/opentype|application/font-sfnt|application/vnd.ms-opentype|application/x-font-otf'
 content_type /resume/resume.pdf 'application/pdf'
 
 echo "View counter (no views are added)"

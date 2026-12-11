@@ -11,10 +11,22 @@
     "build": "npm run build:amplify",
     "output_directory": ".amplify"
   },
+  // Tags with a space. The adapter writes their routes with a literal space,
+  // but requests arrive percent-encoded (%20), so those routes never match and
+  // the pages 404. These rewrites serve the built file directly. Spaces aren't
+  // allowed here, only %20. scripts/amplify-postbuild.mjs fails the build if
+  // a spaced tag is missing from this list, and prints the lines to add.
   "routes": {
-    // The dashboard is server code, so no /dashboard -> /dashboard/ redirect is
-    // generated for it like the prerendered pages get.
-    "/dashboard": { "status": 308, "to": "/dashboard/" }
+    "/tags/home%20office/": { "to": "/tags/home%20office/index.html" },
+    "/tags/home%20office": { "to": "/tags/home%20office/index.html" },
+    "/tags/retro%20computing/": { "to": "/tags/retro%20computing/index.html" },
+    "/tags/retro%20computing": { "to": "/tags/retro%20computing/index.html" },
+    "/tags/some%20tech/": { "to": "/tags/some%20tech/index.html" },
+    "/tags/some%20tech": { "to": "/tags/some%20tech/index.html" },
+    "/tags/weekend%20projects/": { "to": "/tags/weekend%20projects/index.html" },
+    "/tags/weekend%20projects": { "to": "/tags/weekend%20projects/index.html" },
+    "/tags/windows%202000/": { "to": "/tags/windows%202000/index.html" },
+    "/tags/windows%202000": { "to": "/tags/windows%202000/index.html" }
   },
   "env": {
     "production": {},
