@@ -56,7 +56,7 @@ This is a **Cloudflare Worker**, not Cloudflare Pages. That distinction matters:
 - **Sitemap**: auto-generated
 - **SEO/AEO**: canonical URLs, JSON-LD `BlogPosting` schema, Open Graph tags, Twitter card tags
 - **llms.txt**: structured content index for LLM/AI crawlers, generated via [`elelem`](https://github.com/darko-mesaros/tools)
-- **301 redirects**: handles legacy no-trailing-slash URLs for already-indexed posts
+- **No-slash URLs**: already-indexed links like `/posts/vim-spellchecker` still work. Cloudflare redirects them (307) to the slash form, and Amplify serves the page directly, with a canonical link to the slash form
 - **Resume page**: at `/resume` with 4 switchable themes: default, IE5, NES, Teletext
 
 ---
