@@ -1,0 +1,15 @@
+---
+import Section from '@/components/Section.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base head={{ title: 'Page not found | rup12.net', description: 'This page does not exist on rup12.net.' }}>
+	<Section>
+		<p class="pt-6 text-4xl">404</p>
+		<p class="pt-6">There is nothing at this address. It may have moved, or it never existed.</p>
+		<p class="pt-6">
+			Try the <a class="underline hover:text-orange-600" href="/posts/">list of posts</a> or go back to the
+			<a class="underline hover:text-orange-600" href="/">front page</a>.
+		</p>
+	</Section>
+</Base>

@@ -3,9 +3,13 @@
   "name": "rup12",
   // Update to today's date
   "compatibility_date": "2026-03-07",
-  "main": "./dist/_worker.js",
+  // With the Amplify adapter, Astro writes static files to dist/client.
+  "main": "./dist/client/_worker.js",
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist/client",
+    // Without this binding env.ASSETS is undefined and every unmatched URL
+    // threw in the Worker (HTTP 500, error 1101) instead of returning 404.
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
   "kv_namespaces": [

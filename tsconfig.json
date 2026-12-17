@@ -43,5 +43,5 @@
 		}
 	},
 	"include": [".astro/types.d.ts", "**/*"],
-	"exclude": ["dist"]
+	"exclude": ["dist", ".amplify", "infra"]
 }

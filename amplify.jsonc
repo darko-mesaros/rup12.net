@@ -1,0 +1,35 @@
+{
+  // AWS Amplify Gen 3 configuration. Reference:
+  // https://docs.aws.amazon.com/amplify/latest/userguide/yml-specification-syntax.html
+  //
+  // Careful: `aws amplifygen3 local init` and `local backend add` rewrite this
+  // file and drop comments and the `routes` block. Put them back afterwards.
+  "name": "rup12",
+  "deploy": {
+    "install": "npm ci",
+    // build:amplify = astro build + scripts/amplify-postbuild.mjs (sitemap fix).
+    "build": "npm run build:amplify",
+    "output_directory": ".amplify"
+  },
+  // Tags with a space. The adapter writes their routes with a literal space,
+  // but requests arrive percent-encoded (%20), so those routes never match and
+  // the pages 404. These rewrites serve the built file directly. Spaces aren't
+  // allowed here, only %20. scripts/amplify-postbuild.mjs fails the build if
+  // a spaced tag is missing from this list, and prints the lines to add.
+  "routes": {
+    "/tags/home%20office/": { "to": "/tags/home%20office/index.html" },
+    "/tags/home%20office": { "to": "/tags/home%20office/index.html" },
+    "/tags/retro%20computing/": { "to": "/tags/retro%20computing/index.html" },
+    "/tags/retro%20computing": { "to": "/tags/retro%20computing/index.html" },
+    "/tags/some%20tech/": { "to": "/tags/some%20tech/index.html" },
+    "/tags/some%20tech": { "to": "/tags/some%20tech/index.html" },
+    "/tags/weekend%20projects/": { "to": "/tags/weekend%20projects/index.html" },
+    "/tags/weekend%20projects": { "to": "/tags/weekend%20projects/index.html" },
+    "/tags/windows%202000/": { "to": "/tags/windows%202000/index.html" },
+    "/tags/windows%202000": { "to": "/tags/windows%202000/index.html" }
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}

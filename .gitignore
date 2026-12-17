@@ -1,6 +1,8 @@
 # build output
 dist/
 .astro/
+.amplify/
+infra/cdk.out/
 .vscode/
 .vercel/
 .wrangler/

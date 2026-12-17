@@ -15,6 +15,18 @@ retro:
     goback . --style 90s
     goback . --style 80s
 
+# Smoke-test a deployment: pages, redirects, 404s, content types, view counter (adds no views)
+verify base="https://rup12.net":
+    ./scripts/verify-site.sh {{base}}
+
+# Show what a deploy of the view counter stack (DynamoDB table + Amplify roles) would change
+infra-diff:
+    cd infra && npm ci --no-audit --no-fund && npx cdk diff
+
+# Deploy the view counter stack to us-west-2
+infra-deploy:
+    cd infra && npm ci --no-audit --no-fund && npx cdk deploy
+
 # Export resume to PDF using headless Chromium via Puppeteer
 resume-pdf output="public/resume/resume.pdf":
     node scripts/resume-to-pdf.mjs {{output}}

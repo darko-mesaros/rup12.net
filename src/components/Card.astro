@@ -9,9 +9,12 @@ interface Props {
 
 const { post } = Astro.props;
 const isPinned = post.frontmatter.isPinned === true;
+// post.url follows the trailingSlash setting ('ignore' gives no slash). Keep
+// links on the canonical /posts/<slug>/ form so they don't redirect anywhere.
+const href = post.url.endsWith('/') ? post.url : `${post.url}/`;
 ---
 
-<a href={post.url}>
+<a href={href}>
 	<div
 		class="h-full rounded-2xl bg-stone-200/50 from-orange-900 via-amber-700 to-white p-[1px] text-sm shadow-[inset_0_0_0_1px_rgba(255,255,255,0.4)] hover:bg-gradient-to-r dark:bg-gray-900"
 	>
