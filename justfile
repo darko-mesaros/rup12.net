@@ -19,6 +19,10 @@ retro:
 verify base="https://rup12.net":
     ./scripts/verify-site.sh {{base}}
 
+# Copy view counts from Cloudflare KV to DynamoDB; safe to rerun (needs `npx wrangler login`). Try --dry-run first.
+kv-sync *args:
+    node scripts/sync-kv-views.mjs {{args}}
+
 # Show what a deploy of the view counter stack (DynamoDB table + Amplify roles) would change
 infra-diff:
     cd infra && npm ci --no-audit --no-fund && npx cdk diff

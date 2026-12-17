@@ -161,7 +161,9 @@ npx wrangler kv key list --binding PAGE_VIEWS --remote
 npx wrangler kv key get "views:<slug>" --binding PAGE_VIEWS --remote
 ```
 
-The Cloudflare dashboard is at `/dashboard` (basic auth required). The KV counts move to DynamoDB when DNS moves.
+The Cloudflare dashboard is at `/dashboard` (basic auth required).
+
+`just kv-sync` copies the KV counts into DynamoDB (`scripts/sync-kv-views.mjs`, needs `npx wrangler login`). It's safe to rerun: each item stores the KV total it last copied as `kvViews` and only adds the difference, so views counted on Amplify are kept. Cloudflare keeps counting until DNS moves, so run it once more right after the DNS switch. Use `just kv-sync --dry-run` to preview.
 
 ---
 
