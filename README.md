@@ -75,10 +75,18 @@ npm run build      # type-check + build to dist/
 
 Cloudflare deploys automatically on push to `main` via its Git integration.
 
-Amplify deploys from the CLI until the GitHub app is connected (AWS CLI 2.43 or later, region `us-west-2`):
+Amplify is connected to this repository through the AWS Amplify GitHub App:
+
+- A push to `main` deploys the `production` environment (https://rup12.amplify.app).
+- A pull request from a branch in this repository deploys the `preview` environment (https://preview-23cg--rup12.amplify.app), and Amplify comments on the PR with the deployment.
+- Pushes to other branches without a PR don't deploy, so each commit builds once.
+- Pull requests from forks never build. They would run untrusted code with the environment's role.
+- Put `[skip amplify]` in a commit message to skip the Amplify build.
+
+To deploy local files by hand (AWS CLI 2.43 or later, region `us-west-2`):
 ```bash
-aws amplifygen3 deploy --env preview      # https://preview-23cg--rup12.amplify.app
-aws amplifygen3 deploy --env production   # https://rup12.amplify.app
+aws amplifygen3 deploy --env preview
+aws amplifygen3 deploy --env production
 ```
 
 Check a deployment (pages, redirects, 404s, content types, the counter; adds no views):
